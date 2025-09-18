@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BARS STORE</title>
+    <!-- css -->
+    <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body class="bg-black">
+
+    <!-- NAVBAR -->
+    <nav class="bg-white dark:bg-red-700">
+        <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
+            <a href="https://www.instagram.com/akbarudakk._?igsh=MXIzc2k0bDVibGY3NA=="
+                class="flex items-center space-x-3 rtl:space-x-reverse">
+                <img src="./assets/nagisa.webp" class="h-12 rounded-full border-2 border-white" alt="Logo" />
+                <span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-white">BARS STORE</span>
+            </a>
+        </div>
+    </nav>
+    <!-- END NAVBAR -->
+
+    <!-- PEMBUKA -->
+    <section class="overflow-hidden bg-black sm:grid sm:grid-cols-2 dark:bg-black">
+        <div class="p-8 md:p-12 lg:px-16 lg:py-24">
+            <div class="mx-auto max-w-xl text-center ltr:sm:text-left rtl:sm:text-right">
+                <h2 class="text-2xl font-bold text-gray-900 md:text-3xl dark:text-white">
+                    Ingin Membuat Sebuah Website Namun Enggan Ngoding? Tenang Ada Bars Store Disini!
+                </h2>
+                <p class="hidden text-gray-500 md:mt-4 md:block dark:text-gray-300">
+                    Bingung dengan banyaknya pilihan template website yang ada? ...
+                </p>
+                <div class="mt-4 md:mt-8">
+                    <a href="https://www.instagram.com/akbarudakk._?igsh=MXIzc2k0bDVibGY3NA=="
+                        class="inline-block rounded-sm bg-red-600 px-12 py-3 text-sm font-medium text-white transition hover:bg-red-900">
+                        Klik Disini!
+                    </a>
+                </div>
+            </div>
+        </div>
+        <img alt="" src="./assets/tkh.jpeg" class="h-56 w-full object-cover sm:h-full rounded-full" />
+    </section>
+    <!-- END PEMBUKA -->
+
+    <!-- ARTIKEL (potongan konten lama dipertahankan) -->
+    <section>
+        <div class="mx-auto max-w-screen-xl px-4 py-8 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-4 md:items-center md:gap-8">
+                <div class="md:col-span-3">
+                    <img src="./assets/city.jpeg" class="rounded" alt="" />
+                </div>
+                <div class="md:col-span-1">
+                    <div class="max-w-lg md:max-w-none">
+                        <h2 class="text-2xl font-semibold text-white sm:text-3xl">
+                            “Wake Up, Get Up, Get Online.”
+                        </h2>
+                        <p class="mt-4 text-white">
+                            🚨 Hey, you. Yes, YOU. Masih pakai website yang kaku? ...
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upload & Download Section -->
+    <div class="flex flex-col items-center justify-center min-h-screen space-y-4">
+
+        <!-- Upload -->
+        <input type="file" id="fileInput" class="text-white mb-4" />
+        <button onclick="uploadFile()" class="text-white bg-green-700 hover:bg-green-800 focus:outline-none 
+      focus:ring-4 focus:ring-green-300 font-medium rounded-full 
+      text-sm px-5 py-2.5 text-center mb-2 
+      dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-900">
+            Upload File
+        </button>
+
+        <!-- Download -->
+        <button onclick="downloadFile()" class="text-white bg-red-700 hover:bg-red-800 focus:outline-none 
+      focus:ring-4 focus:ring-red-300 font-medium rounded-full 
+      text-sm px-5 py-2.5 text-center mb-2 
+      dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900">
+            Download File
+        </button>
+
+        <!-- List file -->
+        <ul id="fileList" class="text-white mt-4 space-y-2"></ul>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage.js"></script>
+
+    <script>
+        // 🔹 Ganti dengan konfigurasi dari Firebase Console kamu
+        const firebaseConfig = {
+            apiKey: "API_KEY_KAMU",
+            authDomain: "PROJECT_ID.firebaseapp.com",
+            projectId: "PROJECT_ID",
+            storageBucket: "PROJECT_ID.appspot.com",
+            messagingSenderId: "SENDER_ID",
+            appId: "APP_ID"
+        };
+
+        // Inisialisasi Firebase
+        const app = firebase.initializeApp(firebaseConfig);
+        const storage = firebase.storage();
+
+        // Upload File
+        async function uploadFile() {
+            const file = document.getElementById("fileInput").files[0];
+            if (!file) return alert("Pilih file dulu!");
+
+            const storageRef = storage.ref("uploads/" + file.name);
+            await storageRef.put(file);
+            alert("✅ Upload sukses!");
+            loadFiles();
+        }
+
+        // Download File
+        async function downloadFile() {
+            const fileName = prompt("Masukkan nama file untuk di-download:");
+            if (!fileName) return;
+
+            try {
+                const storageRef = storage.ref("uploads/" + fileName);
+                const url = await storageRef.getDownloadURL();
+                window.open(url, "_blank");
+            } catch (err) {
+                alert("❌ File tidak ditemukan!");
+            }
+        }
+
+        // Tampilkan daftar file
+        async function loadFiles() {
+            const listRef = storage.ref("uploads/");
+            const res = await listRef.listAll();
+            const fileList = document.getElementById("fileList");
+            fileList.innerHTML = "";
+
+            res.items.forEach(async (itemRef) => {
+                const url = await itemRef.getDownloadURL();
+                const li = document.createElement("li");
+                li.innerHTML = `<a href="${url}" target="_blank" class="underline text-blue-400">${itemRef.name}</a>`;
+                fileList.appendChild(li);
+            });
+        }
+
+        // Muat daftar file saat halaman dibuka
+        loadFiles();
+    </script>
+
+    <!-- Script lainnya -->
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
+    <script src="./src/js/index.js"></script>
+</body>
+
+</html>
